@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IB CS HL Paper 1 Trainer</title>
+  <style>
+    :root{
+      --bg:#f5f7fb;
+      --card:#ffffff;
+      --ink:#1f2937;
+      --muted:#6b7280;
+      --line:#d7deea;
+      --accent:#1d4ed8;
+      --accent-soft:#eaf1ff;
+      --good:#e7f8ec;
+      --bad:#fdeaea;
+      --warn:#fff4d8;
+      --code:#f7f9fd;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      background:var(--bg);
+      color:var(--ink);
+      line-height:1.5;
+    }
+    header{
+      background:linear-gradient(135deg,#163d84,#2563eb);
+      color:#fff;
+      padding:28px 20px;
+    }
+    header h1{margin:0 0 8px;font-size:2rem}
+    header p{margin:0;max-width:980px}
+    .wrap{
+      max-width:1200px;
+      margin:0 auto;
+      padding:22px;
+    }
+    .toolbar{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-bottom:18px;
+      align-items:center;
+    }
+    .toolbar button,.toolbar select,.toolbar input{
+      padding:10px 12px;
+      border-radius:10px;
+      border:1px solid var(--line);
+      background:#fff;
+      font-size:0.95rem;
+    }
+    .toolbar button{
+      background:var(--accent);
+      border:none;
+      color:white;
+      font-weight:700;
+      cursor:pointer;
+    }
+    .layout{
+      display:grid;
+      grid-template-columns:320px 1fr;
+      gap:18px;
+    }
+    .sidebar,.main{
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+    }
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:18px;
+      box-shadow:0 3px 12px rgba(15,35,70,0.04);
+    }
+    .card h2,.card h3{margin-top:0}
+    .small{
+      color:var(--muted);
+      font-size:0.94rem;
+    }
+    .pill{
+      display:inline-block;
+      background:var(--accent-soft);
+      color:var(--accent);
+      border:1px solid #cfe0ff;
+      border-radius:999px;
+      padding:4px 10px;
+      margin:3px 6px 3px 0;
+      font-size:0.8rem;
+      font-weight:700;
+    }
+    .mode-tabs{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-bottom:10px;
+    }
+    .mode-tab{
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:#fff;
+      cursor:pointer;
+      font-weight:700;
+    }
+    .mode-tab.active{
+      background:var(--accent);
+      color:#fff;
+      border-color:var(--accent);
+    }
+    .question-card{
+      border-top:1px solid var(--line);
+      padding-top:16px;
+      margin-top:16px;
+    }
+    .question-card:first-child{
+      border-top:none;
+      padding-top:0;
+      margin-top:0;
+    }
+    .marks{
+      color:var(--accent);
+      font-weight:700;
+      font-size:0.9rem;
+    }
+    textarea{
+      width:100%;
+      min-height:120px;
+      resize:vertical;
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:12px;
+      font:inherit;
+      margin-top:8px;
+      background:#fcfdff;
+    }
+    .controls{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top:10px;
+    }
+    .controls button{
+      padding:9px 12px;
+      border:none;
+      border-radius:10px;
+      background:var(--accent);
+      color:#fff;
+      font-weight:700;
+      cursor:pointer;
+    }
+    .answer{
+      display:none;
+      margin-top:10px;
+      padding:12px;
+      border-radius:12px;
+      background:var(--good);
+      border:1px solid #bfe5c8;
+    }
+    .hint{
+      background:var(--warn);
+      border:1px solid #ead9a7;
+      border-radius:12px;
+      padding:10px 12px;
+      margin:10px 0;
+    }
+    .code{
+      background:var(--code);
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:12px;
+      margin-top:10px;
+      overflow:auto;
+    }
+    pre{
+      margin:0;
+      white-space:pre-wrap;
+      font-family:Consolas, Monaco, monospace;
+      font-size:0.94rem;
+    }
+    .mcq-options{
+      display:grid;
+      gap:10px;
+      margin-top:12px;
+    }
+    .mcq-option{
+      border:1px solid var(--line);
+      background:#fff;
+      border-radius:12px;
+      padding:12px;
+      cursor:pointer;
+    }
+    .mcq-option.selected{
+      outline:2px solid var(--accent);
+      background:#f8fbff;
+    }
+    .mcq-option.correct{
+      background:var(--good);
+      border-color:#8fd29f;
+    }
+    .mcq-option.incorrect{
+      background:var(--bad);
+      border-color:#f1aaaa;
+    }
+    .stats{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+    .stat{
+      background:#f8fbff;
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:12px;
+    }
+    .big{
+      font-size:1.4rem;
+      font-weight:700;
+      color:var(--accent);
+    }
+    .tree{
+      font-family:Consolas, Monaco, monospace;
+      background:#fbfcff;
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:12px;
+      margin-top:10px;
+      white-space:pre;
+    }
+    @media (max-width: 930px){
+      .layout{grid-template-columns:1fr}
+      .stats{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>IB Computer Science HL — Paper 1 Trainer</h1>
+    <p>
+      Short-answer practice, MCQ mode, mark tracking, and random questions based on the uploaded HL Paper 1 and markscheme topics and response style.
+    </p>
+  </header>
+
+  <div class="wrap">
+    <div class="toolbar">
+      <button onclick="nextRandomQuestion()">Random question</button>
+      <button onclick="toggleAllAnswers()">Toggle all short-answer model answers</button>
+      <button onclick="resetProgress()">Reset progress</button>
+      <input id="studentName" type="text" placeholder="Student name">
+      <select id="sectionFilter" onchange="renderAll()">
+        <option value="all">All sections</option>
+        <option value="A">Section A only</option>
+        <option value="B">Section B only</option>
+      </select>
+      <select id="topicFilter" onchange="renderAll()">
+        <option value="all">All topics</option>
+        <option value="hardware">Hardware / architecture</option>
+        <option value="logic">Logic / trees / collections</option>
+        <option value="systems">Legacy / OS / control systems</option>
+        <option value="networks">Networks / security</option>
+        <option value="algorithms">Recursion / stack / queue / arrays</option>
+      </select>
+    </div>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="card">
+          <h2>Mode</h2>
+          <div class="mode-tabs">
+            <button class="mode-tab active" id="tab-short" onclick="setMode('short')">Short answer</button>
+            <button class="mode-tab" id="tab-mcq" onclick="setMode('mcq')">MCQ</button>
+          </div>
+          <p class="small">Switch between structured-answer practice and quick multiple-choice revision.</p>
+        </div>
+
+        <div class="card">
+          <h2>Scoreboard</h2>
+          <div class="stats">
+            <div class="stat">
+              <div class="small">MCQs answered</div>
+              <div class="big" id="mcqAnswered">0</div>
+            </div>
+            <div class="stat">
+              <div class="small">MCQs correct</div>
+              <div class="big" id="mcqCorrect">0</div>
+            </div>
+            <div class="stat">
+              <div class="small">Short answers opened</div>
+              <div class="big" id="answersOpened">0</div>
+            </div>
+            <div class="stat">
+              <div class="small">Questions visible</div>
+              <div class="big" id="questionsVisible">0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Coverage</h2>
+          <span class="pill">Web browser</span>
+          <span class="pill">Queues</span>
+          <span class="pill">Unicode</span>
+          <span class="pill">Interrupts</span>
+          <span class="pill">Polling</span>
+          <span class="pill">Truth table</span>
+          <span class="pill">RAM / ROM</span>
+          <span class="pill">Binary tree</span>
+          <span class="pill">Virtual memory</span>
+          <span class="pill">Legacy systems</span>
+          <span class="pill">VPN</span>
+          <span class="pill">Control systems</span>
+          <span class="pill">Dedicated OS</span>
+          <span class="pill">Recursion</span>
+          <span class="pill">Stack / Queue</span>
+          <span class="pill">2D arrays</span>
+        </div>
+
+        <div class="card">
+          <h2>Exam habits</h2>
+          <div class="hint">
+            For “outline”, give the main idea plus a little context. For “distinguish”, compare both sides clearly. For HL pseudocode, keep indexing and loop bounds precise.
+          </div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="card">
+          <h2 id="modeTitle">Short-answer practice</h2>
+          <div id="questionContainer"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const shortQuestions = [
+      {
+        id:"sa1", section:"A", topic:"hardware", marks:2,
+        q:"Outline the function of a web browser.",
+        a:"A web browser fetches content from web servers, interprets it, and displays or renders web pages so that users can access and navigate information on the World Wide Web."
+      },
+      {
+        id:"sa2", section:"A", topic:"hardware", marks:2,
+        q:"Identify two applications of queues in computing.",
+        a:"Valid examples include print queues, CPU task scheduling, interrupt handling, keyboard buffering, router or switch queues, mail queues, or network congestion handling."
+      },
+      {
+        id:"sa3", section:"A", topic:"hardware", marks:2,
+        q:"Outline one reason for using Unicode to represent data.",
+        a:"Unicode is a standard that supports a very large range of characters from many languages and scripts, allowing data to be exchanged more reliably across different systems and devices."
+      },
+      {
+        id:"sa4", section:"A", topic:"hardware", marks:1,
+        q:"Define the term interrupt.",
+        a:"An interrupt is a signal that causes the CPU to stop its current activity so that immediate attention can be given to an event or request."
+      },
+      {
+        id:"sa5", section:"A", topic:"hardware", marks:3,
+        q:"Describe how polling could be used for river pollution sensors that report to a central computer.",
+        a:"The central computer could repeatedly check each sensor in turn at regular intervals to determine whether it has new data to send. The frequency and order of checking would be controlled by a program running on the computer."
+      },
+      {
+        id:"sa6", section:"A", topic:"logic", marks:4,
+        q:"Construct the truth table for A NAND (B NOR C).",
+        a:`The results are:
+A B C | Result
+0 0 0 | 1
+0 0 1 | 1
+0 1 0 | 1
+0 1 1 | 1
+1 0 0 | 0
+1 0 1 | 1
+1 1 0 | 1
+1 1 1 | 1`
+      },
+      {
+        id:"sa7", section:"A", topic:"logic", marks:2,
+        q:"Outline what is meant by a collection.",
+        a:"A collection is a data structure that stores a variable number of data items together as a single unit, along with methods or operations for working with those items."
+      },
+      {
+        id:"sa8", section:"A", topic:"hardware", marks:2,
+        q:"Distinguish between RAM and ROM.",
+        a:"RAM is volatile and can be changed, and it stores data currently being processed. ROM is non-volatile and usually stores permanent instructions such as those needed during boot-up."
+      },
+      {
+        id:"sa9", section:"A", topic:"logic", marks:1,
+        q:"Identify the leaf nodes in the binary tree with root B, children A and F, where F has children E and G and A has right child C and C has right child D.",
+        a:"The leaf nodes are A, C, E, and G."
+      },
+      {
+        id:"sa10", section:"A", topic:"logic", marks:1,
+        q:"State the result of the postorder traversal of that binary search tree.",
+        a:"A C B E G F D"
+      },
+      {
+        id:"sa11", section:"A", topic:"logic", marks:3,
+        q:"After deleting the root node from the binary search tree in the paper, what must be true of the resulting tree?",
+        a:"A correct answer must show a valid binary search tree with a suitable replacement root and correct left and right subtrees. One accepted version uses C as root, with B and A on the left and F with E and G on the right."
+      },
+      {
+        id:"sa12", section:"A", topic:"hardware", marks:2,
+        q:"Outline one advantage of virtual memory.",
+        a:"Virtual memory allows programs larger than physical RAM to run by using part of secondary storage, which improves memory usage and supports multitasking."
+      },
+      {
+        id:"sa13", section:"B", topic:"systems", marks:2,
+        q:"Identify two issues concerning end users that must be considered when introducing a new system.",
+        a:"Valid examples include need for training, resistance to change, end-user satisfaction, changes in job roles, fear of redundancy, or poor understanding of new processes."
+      },
+      {
+        id:"sa14", section:"B", topic:"systems", marks:2,
+        q:"Outline the meaning of the term legacy system.",
+        a:"A legacy system is an older computer system or software application that is still in use because it remains important to the organization, even though it may be outdated or hard to support."
+      },
+      {
+        id:"sa15", section:"B", topic:"systems", marks:1,
+        q:"Identify one method of gathering requirements from end users.",
+        a:"Examples include interview, questionnaire, survey, observation, or brainstorming."
+      },
+      {
+        id:"sa16", section:"B", topic:"systems", marks:3,
+        q:"Explain one problem that may occur during data migration.",
+        a:"A common problem is data loss or corruption. During migration, records may be damaged, deleted, or transferred in incompatible formats, reducing data quality and affecting productivity."
+      },
+      {
+        id:"sa17", section:"B", topic:"systems", marks:3,
+        q:"Explain one advantage of parallel running instead of direct changeover.",
+        a:"Parallel running is less risky because the old system remains available while the new one is tested. If the new system fails, the organization can continue working with the old system."
+      },
+      {
+        id:"sa18", section:"B", topic:"systems", marks:4,
+        q:"Identify one method of training for end users and evaluate one advantage and one disadvantage.",
+        a:"Example: formal classes. Advantage: trainees receive direct interaction, immediate feedback, and verified materials. Disadvantage: formal training can be expensive and takes time away from normal work."
+      },
+      {
+        id:"sa19", section:"B", topic:"networks", marks:2,
+        q:"State two technologies required to provide a VPN.",
+        a:"Valid examples include tunnelling, encryption protocols such as IPSec or SSL/TLS, VPN client software, or VPN-aware routers and firewalls."
+      },
+      {
+        id:"sa20", section:"B", topic:"networks", marks:2,
+        q:"Identify two factors that may affect the speed of data transmission.",
+        a:"Examples include physical distance, number of network devices involved, bandwidth, transmission medium, number of users, or performance of routing devices."
+      },
+      {
+        id:"sa21", section:"B", topic:"networks", marks:3,
+        q:"Explain why data compression would be used when data is transmitted.",
+        a:"Compression reduces the size of the data being sent, which lowers transmission time, uses less bandwidth, and can reduce costs."
+      },
+      {
+        id:"sa22", section:"B", topic:"networks", marks:2,
+        q:"Outline how encryption is used to protect data.",
+        a:"Encryption converts readable plaintext into unreadable ciphertext, so only someone with the correct decryption key can restore and understand the original data."
+      },
+      {
+        id:"sa23", section:"B", topic:"networks", marks:2,
+        q:"Describe the role of a firewall.",
+        a:"A firewall monitors incoming and outgoing network traffic and blocks or allows data based on security rules, helping prevent unauthorized access."
+      },
+      {
+        id:"sa24", section:"B", topic:"networks", marks:4,
+        q:"Discuss one positive and one negative social impact of employees working from home.",
+        a:"A positive impact is improved flexibility and better work-life balance. A negative impact is isolation or reduced social interaction, which may affect motivation or mental wellbeing."
+      },
+      {
+        id:"sa25", section:"B", topic:"systems", marks:5,
+        q:"Outline the steps involving the sensor, processor, and output transducer in a house temperature control system.",
+        a:"A desired temperature is set. The sensor measures the actual temperature and sends the reading to the processor. The processor compares the actual reading with the desired value. If adjustment is needed, it sends a signal to an output transducer to increase or decrease the temperature. This cycle repeats continuously."
+      },
+      {
+        id:"sa26", section:"B", topic:"systems", marks:2,
+        q:"Describe the role of feedback in this control system.",
+        a:"Feedback means the system compares the actual output temperature with the desired temperature and uses the difference to decide what corrective action to take next."
+      },
+      {
+        id:"sa27", section:"B", topic:"systems", marks:2,
+        q:"Describe one function of an operating system.",
+        a:"One function is processor management. The operating system decides which process gets CPU time, how long it runs, and tracks the status of active processes."
+      },
+      {
+        id:"sa28", section:"B", topic:"systems", marks:2,
+        q:"Outline one reason why a dedicated operating system would be used in a smart control system.",
+        a:"A dedicated operating system is designed specifically for the hardware and task involved, so it can use resources more efficiently and operate faster than a general-purpose system."
+      },
+      {
+        id:"sa29", section:"B", topic:"systems", marks:4,
+        q:"Compare and contrast centralized and distributed control systems for managing house temperature.",
+        a:"A centralized system uses one processor to control the whole system, which can be easier to secure and manage centrally but creates a single point of failure. A distributed system uses several independent processors, which can be more flexible and easier to expand, and one local failure does not necessarily stop the whole system."
+      },
+      {
+        id:"sa30", section:"B", topic:"algorithms", marks:4,
+        q:"Determine the value of rec(5) for the recursive method rec(A) = rec(A-2)+rec(A-1) when A>=2, else 1.",
+        a:`rec(5) = rec(3) + rec(4)
+rec(3) = rec(1) + rec(2)
+rec(4) = rec(2) + rec(3)
+Base case gives rec(0)=1 and rec(1)=1
+So rec(2)=2, rec(3)=3, rec(4)=5
+Therefore rec(5)=8`
+      },
+      {
+        id:"sa31", section:"B", topic:"algorithms", marks:4,
+        q:"Outline two disadvantages of recursive methods.",
+        a:"Recursion can be memory intensive because the call stack stores many intermediate states, and it can be slow or difficult to understand if many recursive calls occur."
+      },
+      {
+        id:"sa32", section:"B", topic:"algorithms", marks:2,
+        q:"Outline the purpose of the stack access method isEmpty().",
+        a:"isEmpty() checks whether the stack contains no items and is used before operations such as pop() to avoid underflow errors."
+      },
+      {
+        id:"sa33", section:"B", topic:"algorithms", marks:5,
+        q:"Construct an algorithm to reverse the contents of a stack TOWNS using an empty queue TEMP.",
+        a:`loop while not TOWNS.isEmpty()
+    X = TOWNS.pop()
+    TEMP.enqueue(X)
+end loop
+
+loop while not TEMP.isEmpty()
+    Y = TEMP.dequeue()
+    TOWNS.push(Y)
+end loop`
+      },
+      {
+        id:"sa34", section:"B", topic:"algorithms", marks:3,
+        q:"Construct pseudocode to calculate the product of all values in a 7 by 3 array DICEDIAL.",
+        a:`PRODUCT = 1
+loop I from 0 to 6
+    loop J from 0 to 2
+        PRODUCT = PRODUCT * DICEDIAL[I][J]
+    end loop
+end loop`
+      },
+      {
+        id:"sa35", section:"B", topic:"algorithms", marks:4,
+        q:"Construct pseudocode for DuplicateNum(DICEDIAL, R), which returns 0 if a row has no duplicates, otherwise returns the repeated value.",
+        a:`VAL = 0
+if DICEDIAL[R][0] = DICEDIAL[R][1]
+then
+    VAL = DICEDIAL[R][0]
+else
+    if DICEDIAL[R][0] = DICEDIAL[R][2]
+    then
+        VAL = DICEDIAL[R][0]
+    else
+        if DICEDIAL[R][1] = DICEDIAL[R][2]
+        then
+            VAL = DICEDIAL[R][1]
+        end if
+    end if
+end if
+return VAL`
+      },
+      {
+        id:"sa36", section:"B", topic:"algorithms", marks:8,
+        q:"Construct pseudocode for lowestRT(DICEDIAL), which outputs the lowest row total and the indexes of all rows with that total.",
+        a:`LOWEST = 19
+loop I from 0 to 6
+    SUM = DICEDIAL[I][0] + DICEDIAL[I][1] + DICEDIAL[I][2]
+    if SUM < LOWEST
+    then
+        LOWEST = SUM
+    end if
+end loop
+
+output("the LOWEST row total:", LOWEST)
+output("the LOWEST row total occurs in the following rows:")
+
+loop I from 0 to 6
+    SUM = DICEDIAL[I][0] + DICEDIAL[I][1] + DICEDIAL[I][2]
+    if SUM = LOWEST
+    then
+        output(I)
+    end if
+end loop`
+      }
+    ];
+
+    const mcqQuestions = [
+      {
+        id:"m1", section:"A", topic:"hardware",
+        q:"Which statement best describes a web browser?",
+        options:[
+          "It only stores files permanently",
+          "It fetches and renders content from web servers",
+          "It replaces the operating system",
+          "It encrypts all hardware signals"
+        ],
+        correct:1,
+        explanation:"A web browser fetches information from web servers and displays or renders it for the user."
+      },
+      {
+        id:"m2", section:"A", topic:"hardware",
+        q:"Which is an application of a queue?",
+        options:["Recursive tree balancing","Print spooling","ROM boot storage","Unicode translation only"],
+        correct:1,
+        explanation:"A print queue is a standard example of a queue in computing."
+      },
+      {
+        id:"m3", section:"A", topic:"hardware",
+        q:"Why is Unicode preferred over ASCII in many cases?",
+        options:[
+          "It uses no bits",
+          "It only stores numbers",
+          "It supports many more characters and scripts",
+          "It removes the need for browsers"
+        ],
+        correct:2,
+        explanation:"Unicode supports a far larger range of characters across many languages and scripts."
+      },
+      {
+        id:"m4", section:"A", topic:"hardware",
+        q:"Polling means:",
+        options:[
+          "All devices interrupt the CPU simultaneously",
+          "The computer checks devices regularly for status changes",
+          "The computer shuts down unused sensors",
+          "A queue is emptied from the rear"
+        ],
+        correct:1,
+        explanation:"Polling means the computer checks devices or sensors in turn at regular intervals."
+      },
+      {
+        id:"m5", section:"A", topic:"logic",
+        q:"Which is true of a collection?",
+        options:[
+          "It stores exactly one item only",
+          "It is a structure holding multiple items plus methods",
+          "It is always volatile memory",
+          "It cannot be iterated"
+        ],
+        correct:1,
+        explanation:"A collection stores multiple elements and usually provides methods to manipulate them."
+      },
+      {
+        id:"m6", section:"A", topic:"hardware",
+        q:"Which comparison between RAM and ROM is correct?",
+        options:[
+          "RAM is non-volatile; ROM is volatile",
+          "RAM is read-only; ROM is writable",
+          "RAM is volatile and ROM is non-volatile",
+          "ROM is always larger than RAM"
+        ],
+        correct:2,
+        explanation:"RAM is volatile, while ROM is non-volatile."
+      },
+      {
+        id:"m7", section:"A", topic:"logic",
+        q:"A leaf node in a binary tree is a node that:",
+        options:[
+          "Has no children",
+          "Has two parents",
+          "Is always the root",
+          "Stores the largest value only"
+        ],
+        correct:0,
+        explanation:"A leaf node has no children."
+      },
+      {
+        id:"m8", section:"A", topic:"hardware",
+        q:"One advantage of virtual memory is that it:",
+        options:[
+          "Eliminates all storage devices",
+          "Allows larger programs to run than physical RAM alone would allow",
+          "Makes ROM writable",
+          "Prevents all malware"
+        ],
+        correct:1,
+        explanation:"Virtual memory extends available memory by using part of secondary storage."
+      },
+      {
+        id:"m9", section:"B", topic:"systems",
+        q:"A legacy system is best described as:",
+        options:[
+          "A brand-new test system",
+          "An older system still in use",
+          "A deleted system",
+          "A backup battery"
+        ],
+        correct:1,
+        explanation:"A legacy system is an older system that is still operational and important."
+      },
+      {
+        id:"m10", section:"B", topic:"systems",
+        q:"Parallel running is safer than direct changeover because:",
+        options:[
+          "The old system remains available if the new system fails",
+          "It always costs less",
+          "It needs no training",
+          "It removes all migration risks"
+        ],
+        correct:0,
+        explanation:"Parallel running reduces risk because the old system can still be used."
+      },
+      {
+        id:"m11", section:"B", topic:"networks",
+        q:"Which pair could both be used in a VPN?",
+        options:[
+          "Tunnelling and encryption",
+          "ROM and cache",
+          "Queue and stack",
+          "Polling and recursion"
+        ],
+        correct:0,
+        explanation:"VPNs commonly use tunnelling and encryption."
+      },
+      {
+        id:"m12", section:"B", topic:"networks",
+        q:"Why is compression used when transmitting data?",
+        options:[
+          "To make files larger",
+          "To reduce the amount of data sent",
+          "To replace firewalls",
+          "To slow the network"
+        ],
+        correct:1,
+        explanation:"Compression reduces file size, which reduces transmission time and bandwidth use."
+      },
+      {
+        id:"m13", section:"B", topic:"networks",
+        q:"A firewall mainly:",
+        options:[
+          "Draws web pages",
+          "Blocks or allows traffic according to rules",
+          "Stores recursion results",
+          "Performs binary tree deletion"
+        ],
+        correct:1,
+        explanation:"A firewall filters traffic using security rules."
+      },
+      {
+        id:"m14", section:"B", topic:"systems",
+        q:"Why might a dedicated operating system be used in a smart control device?",
+        options:[
+          "It is designed specifically for the task and hardware",
+          "It always supports gaming",
+          "It removes all need for sensors",
+          "It is larger than any universal OS"
+        ],
+        correct:0,
+        explanation:"A dedicated OS is optimized for a specific purpose and hardware."
+      },
+      {
+        id:"m15", section:"B", topic:"algorithms",
+        q:"If rec(A) = rec(A-2) + rec(A-1) for A >= 2, else 1, then rec(5) is:",
+        options:["5","6","8","13"],
+        correct:2,
+        explanation:"The recursive expansion gives rec(5) = 8."
+      },
+      {
+        id:"m16", section:"B", topic:"algorithms",
+        q:"Which method should be called before popping from a stack?",
+        options:["enqueue()","dequeue()","isEmpty()","resetNext()"],
+        correct:2,
+        explanation:"isEmpty() checks whether the stack is empty and helps avoid underflow."
+      },
+      {
+        id:"m17", section:"B", topic:"algorithms",
+        q:"To reverse a stack using a queue, the first transfer is usually:",
+        options:[
+          "queue to stack",
+          "stack to queue",
+          "array to tree",
+          "ROM to RAM"
+        ],
+        correct:1,
+        explanation:"Items are first popped from the stack and enqueued into the queue."
+      },
+      {
+        id:"m18", section:"B", topic:"algorithms",
+        q:"In a 7 by 3 array, nested loops are needed because:",
+        options:[
+          "Only one loop can access row totals",
+          "You must iterate across rows and columns",
+          "Arrays cannot store numbers",
+          "Binary trees require it"
+        ],
+        correct:1,
+        explanation:"A 2D array requires one loop for rows and one for columns."
+      }
+    ];
+
+    let mode = "short";
+    let mcqAnswered = 0;
+    let mcqCorrect = 0;
+    const openedAnswers = new Set();
+    const answeredMcq = new Set();
+
+    function setMode(newMode){
+      mode = newMode;
+      document.getElementById("tab-short").classList.toggle("active", mode === "short");
+      document.getElementById("tab-mcq").classList.toggle("active", mode === "mcq");
+      document.getElementById("modeTitle").textContent = mode === "short" ? "Short-answer practice" : "Multiple-choice practice";
+      renderAll();
+    }
+
+    function getFiltered(list){
+      const section = document.getElementById("sectionFilter").value;
+      const topic = document.getElementById("topicFilter").value;
+      return list.filter(q => (section === "all" || q.section === section) && (topic === "all" || q.topic === topic));
+    }
+
+    function renderAll(){
+      const container = document.getElementById("questionContainer");
+      container.innerHTML = "";
+      const data = mode === "short" ? getFiltered(shortQuestions) : getFiltered(mcqQuestions);
+      document.getElementById("questionsVisible").textContent = data.length;
+
+      if(data.length === 0){
+        container.innerHTML = "<p class='small'>No questions match the current filters.</p>";
+        updateStats();
+        return;
+      }
+
+      data.forEach(q => {
+        const div = document.createElement("div");
+        div.className = "question-card";
+
+        if(mode === "short"){
+          const answerHtml = q.a.includes("\n") ? `<div class="code"><pre>${escapeHtml(q.a)}</pre></div>` : escapeHtml(q.a);
+          div.innerHTML = `
+            <p><strong>${q.id.toUpperCase()}.</strong> ${escapeHtml(q.q)} <span class="marks">[${q.marks}]</span></p>
+            <textarea placeholder="Write your answer here..."></textarea>
+            <div class="controls">
+              <button onclick="toggleAnswer('${q.id}')">Reveal model answer</button>
+            </div>
+            <div class="answer" id="ans-${q.id}">${answerHtml}</div>
+          `;
+        } else {
+          const options = q.options.map((opt, idx) => `
+            <div class="mcq-option" id="opt-${q.id}-${idx}" onclick="answerMcq('${q.id}', ${idx})">
+              <strong>${String.fromCharCode(65 + idx)}.</strong> ${escapeHtml(opt)}
+            </div>
+          `).join("");
+          div.innerHTML = `
+            <p><strong>${q.id.toUpperCase()}.</strong> ${escapeHtml(q.q)}</p>
+            <div class="mcq-options">${options}</div>
+            <div class="answer" id="ans-${q.id}">
+              <strong>Correct answer:</strong> ${String.fromCharCode(65 + q.correct)}. ${escapeHtml(q.options[q.correct])}<br><br>
+              ${escapeHtml(q.explanation)}
+            </div>
+          `;
+        }
+
+        container.appendChild(div);
+      });
+
+      updateStats();
+    }
+
+    function toggleAnswer(id){
+      const el = document.getElementById(`ans-${id}`);
+      const isOpen = el.style.display === "block";
+      el.style.display = isOpen ? "none" : "block";
+      if(!isOpen) openedAnswers.add(id);
+      else openedAnswers.delete(id);
+      updateStats();
+    }
+
+    function toggleAllAnswers(){
+      if(mode !== "short") return;
+      const answers = document.querySelectorAll(".answer");
+      const anyClosed = Array.from(answers).some(a => a.style.display !== "block");
+      answers.forEach(a => a.style.display = anyClosed ? "block" : "none");
+
+      if(anyClosed){
+        getFiltered(shortQuestions).forEach(q => openedAnswers.add(q.id));
+      } else {
+        getFiltered(shortQuestions).forEach(q => openedAnswers.delete(q.id));
+      }
+      updateStats();
+    }
+
+    function answerMcq(id, chosen){
+      if(answeredMcq.has(id)) return;
+      const q = mcqQuestions.find(x => x.id === id);
+      answeredMcq.add(id);
+      mcqAnswered++;
+
+      q.options.forEach((_, idx) => {
+        const el = document.getElementById(`opt-${id}-${idx}`);
+        if(idx === q.correct) el.classList.add("correct");
+        if(idx === chosen && idx !== q.correct) el.classList.add("incorrect");
+        if(idx === chosen) el.classList.add("selected");
+      });
+
+      if(chosen === q.correct) mcqCorrect++;
+      document.getElementById(`ans-${id}`).style.display = "block";
+      updateStats();
+    }
+
+    function nextRandomQuestion(){
+      const data = mode === "short" ? getFiltered(shortQuestions) : getFiltered(mcqQuestions);
+      if(data.length === 0) return;
+      const q = data[Math.floor(Math.random() * data.length)];
+      renderAll();
+      setTimeout(() => {
+        const cards = document.querySelectorAll(".question-card");
+        const idx = data.findIndex(x => x.id === q.id);
+        if(cards[idx]){
+          cards[idx].scrollIntoView({behavior:"smooth", block:"start"});
+          cards[idx].style.outline = "3px solid #1d4ed8";
+          setTimeout(() => cards[idx].style.outline = "", 1400);
+        }
+      }, 50);
+    }
+
+    function resetProgress(){
+      mcqAnswered = 0;
+      mcqCorrect = 0;
+      openedAnswers.clear();
+      answeredMcq.clear();
+      renderAll();
+    }
+
+    function updateStats(){
+      document.getElementById("mcqAnswered").textContent = mcqAnswered;
+      document.getElementById("mcqCorrect").textContent = mcqCorrect;
+      document.getElementById("answersOpened").textContent = openedAnswers.size;
+    }
+
+    function escapeHtml(str){
+      return str
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;");
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
